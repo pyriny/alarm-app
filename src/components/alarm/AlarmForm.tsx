@@ -74,12 +74,33 @@ export function AlarmForm({ initialData, onSubmit, onCancel }: AlarmFormProps) {
       return;
     }
     
+    // 현재 시간과 도착 시간의 차이 계산 (분 단위)
+    const now = new Date();
+    const targetTime = new Date(formData.targetTime);
+    const availableMinutes = Math.floor((targetTime.getTime() - now.getTime()) / 60000);
+    
+    // 준비/이동/여유 시간의 합 계산
+    const totalTime = formData.preparationTime + formData.travelTime + formData.bufferTime;
+    
+    // 조정된 시간 값
+    let adjustedPreparation = formData.preparationTime;
+    let adjustedTravel = formData.travelTime;
+    let adjustedBuffer = formData.bufferTime;
+    
+    // 시간의 합이 가용 시간보다 크면 모두 0으로 설정
+    if (totalTime > availableMinutes) {
+      adjustedPreparation = 0;
+      adjustedTravel = 0;
+      adjustedBuffer = 0;
+      alert(`⚠️ 준비 시간의 합(${totalTime}분)이 도착까지 남은 시간(${availableMinutes}분)보다 큽니다.\n준비/이동/여유 시간을 모두 0으로 설정합니다.`);
+    }
+    
     const alarmData: Omit<Alarm, 'id' | 'createdAt' | 'updatedAt' | 'startPrepareTime' | 'startLeaveTime'> = {
       title: formData.title,
-      targetTime: new Date(formData.targetTime),
-      preparationTime: formData.preparationTime,
-      travelTime: formData.travelTime,
-      bufferTime: formData.bufferTime,
+      targetTime: targetTime,
+      preparationTime: adjustedPreparation,
+      travelTime: adjustedTravel,
+      bufferTime: adjustedBuffer,
       repeat: formData.repeat,
       category: formData.category,
       priority: formData.priority,
