@@ -101,12 +101,20 @@ export function getStatusMessage(alarm: Alarm): string {
   const status = getAlarmStatus(alarm);
   const minutesUntil = getMinutesUntil(alarm.startPrepareTime);
   
+  // 시간 포맷 함수
+  const formatTime = (date: Date): string => {
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  };
+  
   switch (status) {
     case 'upcoming':
+      const prepareTime = formatTime(alarm.startPrepareTime);
       if (minutesUntil > 60) {
-        return `${Math.floor(minutesUntil / 60)}시간 ${minutesUntil % 60}분 후 준비 시작`;
+        return `${Math.floor(minutesUntil / 60)}시간 ${minutesUntil % 60}분 후 준비 시작 (${prepareTime})`;
       }
-      return `${minutesUntil}분 후 준비 시작`;
+      return `${minutesUntil}분 후 준비 시작 (${prepareTime})`;
     
     case 'prepare':
       return '🔔 지금 준비를 시작하세요!';

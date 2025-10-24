@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Alarm } from '../../types/alarm.types';
 import { getAlarmStatus, getStatusMessage } from '../../utils/timeCalculator';
@@ -28,6 +28,17 @@ const priorityColors: Record<string, string> = {
 };
 
 export function AlarmCard({ alarm, onClick, onToggle, onDelete }: AlarmCardProps) {
+  const [currentTime, setCurrentTime] = useState(new Date());
+  
+  // 1분마다 현재 시간 업데이트 (실시간 카운트다운)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // 60초마다 업데이트
+    
+    return () => clearInterval(timer);
+  }, []);
+  
   const status = getAlarmStatus(alarm);
   const statusMessage = getStatusMessage(alarm);
   const emoji = categoryEmojis[alarm.category] || '📌';
