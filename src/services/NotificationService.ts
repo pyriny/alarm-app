@@ -156,7 +156,13 @@ export class NotificationService {
    */
   static async cancelAllAlarms(): Promise<void> {
     try {
-      await LocalNotifications.cancelAll();
+      // Capacitor 6.x에서는 getPending()으로 모든 알림 가져온 후 하나씩 취소
+      const pending = await LocalNotifications.getPending();
+      if (pending.notifications.length > 0) {
+        await LocalNotifications.cancel({ 
+          notifications: pending.notifications.map(n => ({ id: n.id }))
+        });
+      }
       console.log('Cancelled all notifications');
     } catch (error) {
       console.error('Failed to cancel all alarms:', error);

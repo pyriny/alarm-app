@@ -16,7 +16,7 @@ import './App.css';
 
 function AppContent() {
   const { 
-    activeAlarms, 
+    alarms,           // 모든 알람 사용 (ON/OFF 상관없이)
     addAlarm, 
     updateAlarm, 
     deleteAlarm, 
@@ -27,7 +27,7 @@ function AppContent() {
   
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingAlarm, setEditingAlarm] = useState<Alarm | null>(null);
-  const [filter, setFilter] = useState<'all' | 'today' | 'active'>('active');
+  const [filter, setFilter] = useState<'all' | 'today' | 'active'>('all');
   const [viewMode, setViewMode] = useState<'timeline' | 'list'>('timeline');
   
   // 알림 권한 요청
@@ -58,11 +58,21 @@ function AppContent() {
   };
   
   // 필터링된 알람
-  const filteredAlarms = activeAlarms.filter(alarm => {
+  const filteredAlarms = alarms.filter(alarm => {
+    // 완료된 알람은 항상 제외
+    if (alarm.isCompleted) return false;
+    
+    // 필터에 따라 표시
+    if (filter === 'active') {
+      return alarm.isActive;
+    }
+    
     if (filter === 'today') {
       const today = new Date();
       return alarm.targetTime.toDateString() === today.toDateString();
     }
+    
+    // 'all' 필터: 완료되지 않은 모든 알람
     return true;
   });
   
@@ -118,6 +128,16 @@ function AppContent() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex gap-2">
             <button
+              onClick={() => setFilter('all')}
+              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                filter === 'all'
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-white text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              전체 알람
+            </button>
+            <button
               onClick={() => setFilter('active')}
               className={`px-4 py-2 rounded-lg font-medium transition-all ${
                 filter === 'active'
@@ -125,7 +145,7 @@ function AppContent() {
                   : 'bg-white text-gray-600 hover:bg-gray-100'
               }`}
             >
-              전체 알람
+              활성 알람
             </button>
             <button
               onClick={() => setFilter('today')}
